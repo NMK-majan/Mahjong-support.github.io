@@ -1,0 +1,1 @@
+# NMK-majan.github.io
