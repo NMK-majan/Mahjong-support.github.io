@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#10231c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="麻雀半荘">
+<title>麻雀 半荘アプリ</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1713;--panel:#182720;--panel2:#22362c;--line:#385244;--txt:#f3f8f4;--muted:#a9beb0;--green:#a5e2b6;--gold:#f1d38a;--red:#ffaaa0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 35%,#1a3427 0,#0d1713 72%);color:var(--txt);font:15px -apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;padding:12px 16px;background:#10231ceF;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+header .head{max-width:760px;margin:auto;display:flex;justify-content:space-between;align-items:center}h1{font-size:18px;margin:0}main{max-width:760px;margin:auto;padding:12px 12px 80px}
+.card{background:#182720ed;border:1px solid var(--line);border-radius:17px;padding:14px;margin:10px 0;box-shadow:0 8px 24px #0002}
+h2{font-size:17px;margin:0 0 12px}.muted{color:var(--muted);font-size:12px}.small{font-size:11px;color:var(--muted)}
+input,select,button{width:100%;font:inherit;color:var(--txt);background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:11px;min-height:43px}
+button{font-weight:650;background:#315d43;border-color:#568368;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}button.secondary{background:var(--panel2);border-color:var(--line)}button.warn{background:#60452a;border-color:#8e6a3c}button.danger{background:#633a35;border-color:#92564e}button:disabled{opacity:.4}
+label{display:block;color:var(--muted);font-size:12px;margin:8px 0 5px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.row{display:flex;align-items:center;justify-content:space-between;gap:9px}.pill{font-size:11px;background:#34533f;border-radius:99px;padding:4px 9px;color:#dff7e5}
+.hidden{display:none!important}.board{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto auto;gap:7px;align-items:stretch;margin:5px 0 12px}
+.seat{background:linear-gradient(145deg,#263d30,#192a21);border:1px solid #55715e;border-radius:13px;padding:9px 5px;text-align:center;min-height:84px;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.seat .wind{font-size:13px;color:var(--gold);font-weight:800}.seat .pname{font-size:12px;overflow-wrap:anywhere}.seat .pts{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}.seat.empty{opacity:.55;border-style:dashed}
+#seatE{grid-column:2;grid-row:1}#seatS{grid-column:1;grid-row:2}#centerControls{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:6px;justify-content:center;align-items:center;padding:3px}
+#seatN{grid-column:3;grid-row:2}#seatW{grid-column:2;grid-row:3}
+.centerBtn{font-size:11px;min-height:38px;padding:6px 3px;width:100%;border-radius:9px}
+.scoretotal{text-align:center;background:#101d17;border:1px solid var(--line);padding:9px;border-radius:12px;margin-top:7px}
+.section{margin-top:14px}.playerrow{padding:9px;background:var(--panel2);border-radius:11px;margin:7px 0}
+.result{padding:12px;border-radius:12px;background:#101d17;border:1px solid var(--line);margin:10px 0}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}.tabs button{font-size:11px;padding:8px 3px;min-height:38px}
+.checkline{display:flex;align-items:center;gap:8px;margin:8px 0}.checkline input{width:18px;min-height:18px}
+.dice{font-size:38px;text-align:center;padding:8px;background:var(--panel2);border-radius:12px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
+</style>
+</head>
+<body>
+<header><div class="head"><h1>🀄 麻雀 半荘</h1><span class="pill" id="modeBadge">四麻</span></div></header>
+<main>
+<div id="runtimeError" class="hidden result" role="alert"></div>
+<section id="home" class="card">
+<h2>麻雀 半荘サポート</h2>
+<p class="muted">新しい対局を始めるか、これまでの記録を確認できます。</p>
+<div class="grid2">
+<button type="button" id="showSetup">新しい対局</button>
+<button type="button" class="secondary" id="showRecords">試合別成績</button>
+<button type="button" class="secondary" id="showGraphs">点数推移・グラフ</button>
+<button type="button" class="secondary" id="showPlayerStats">プレイヤー別総合成績</button>
+</div>
+<div id="homeResume" class="result hidden"></div>
+</section>
+<section id="recordsView" class="card hidden">
+<div class="row"><h2>試合別成績</h2><button type="button" class="secondary" id="backHomeRecords" style="width:auto">戻る</button></div>
+<div id="recordsList"></div>
+<button type="button" class="danger" id="deleteAllRecords">保存済み試合をすべて削除</button>
+</section>
+<section id="graphsView" class="card hidden">
+<div class="row"><h2>点数推移・グラフ</h2><button type="button" class="secondary" id="backHomeGraphs" style="width:auto">戻る</button></div>
+<div id="graphRecordPicker"></div>
+<div id="recordGraphWrap" class="result"><canvas id="recordGraph" height="260" style="width:100%;height:260px"></canvas></div>
+<div id="graphLegend" class="small"></div>
+</section>
+<section id="playerStatsView" class="card hidden">
+<div class="row"><h2>プレイヤー別総合成績</h2><button type="button" class="secondary" id="backHomeStats" style="width:auto">戻る</button></div>
+<div id="playerStatsList"></div>
+</section>
+<section id="setup" class="card hidden">
+<div class="row"><h2>新しい対局を設定</h2><button type="button" class="secondary" id="cancelSetup" style="width:auto">戻る</button></div>\n<label>対局名</label><input id="gameNameInput" maxlength="40" placeholder="例：週末の麻雀会">
+<label>対局モード</label><select id="mode"><option value="yon">四人麻雀（四麻）</option><option value="san">三人麻雀（三麻）</option></select>
+<p class="muted" id="modeHelp">四麻：25,000点持ち・東南戦</p>
+<div id="setupNames"></div>
+<label>三麻の開始持ち点</label><select id="sanStart"><option value="35000">35,000点持ち（一般的）</option><option value="30000">30,000点持ち</option><option value="40000">40,000点持ち</option></select>
+<label>三麻ツモ損</label><select id="sanTsumo"><option value="loss">ツモ損あり（北家分を受け取らない）</option><option value="equal">ツモ損なし（支払いを均等化）</option></select>
+<button type="button" id="start" style="margin-top:12px">対局を開始</button>
+<p class="small">途中の状態はこの端末のブラウザに自動保存されます。</p>
+</section>
+<div id="game" class="hidden">
+<div class="row"><div><b id="gameNameTitle">対局名</b><div class="muted" id="roundTitle">東1局 0本場</b><div class="muted" id="dealerText">親：</div></div><span class="pill" id="gameStatus">対局中</span></div>
+<section class="card">
+<div class="board">
+<div class="seat" id="seatE"><div class="wind">東</div><div class="pname">—</div><div class="pts">—</div></div>
+<div class="seat" id="seatS"><div class="wind">南</div><div class="pname">—</div><div class="pts">—</div></div>
+<div id="centerControls">
+<button type="button" class="centerBtn" data-open="score">点数計算</button>
+<button type="button" class="centerBtn secondary" data-open="tools">くじ・サイコロ</button>
+<button type="button" class="centerBtn secondary" data-open="manual">点数調整</button>
+<button type="button" class="centerBtn secondary" data-open="summary">集計</button><button type="button" class="centerBtn secondary" id="undoBtn">1つ戻す</button>
+</div>
+<div class="seat" id="seatN"><div class="wind">北</div><div class="pname">—</div><div class="pts">—</div></div>
+<div class="seat" id="seatW"><div class="wind">西</div><div class="pname">—</div><div class="pts">—</div></div>
+</div>
+<div class="scoretotal"><div class="row"><span class="muted">持ち点合計</span><b id="sumPts">100,000点</b></div><div class="small" id="sumCheck">—</div><div class="row" style="margin-top:6px"><span class="muted">供託</span><b id="sticks">0本</b><span class="muted">本場</span><b id="honba">0本場</b></div></div>
+<div class="grid2 section"><button type="button" class="secondary" id="next">次局へ（親流れ）</button><button type="button" class="warn" id="draw">流局処理</button></div>
+</section>
+<nav class="tabs"><button type="button" data-open="score">和了計算</button><button type="button" data-open="tools" class="secondary">くじ・サイコロ</button><button type="button" data-open="manual" class="secondary">点数調整</button><button type="button" data-open="summary" class="secondary">最終集計</button></nav>
+<section class="card panel" id="panel-score">
+<h2>和了・点数計算</h2>
+<div class="result">
+ <label for="riichiPlayer">リーチ者</label>
+ <div class="grid2"><select id="riichiPlayer" aria-label="リーチ者を選択"></select><button type="button" class="secondary" id="riichiBtn">リーチ宣言（−1,000点）</button></div>
+ <p class="small">リーチするプレイヤーを選択して宣言してください。</p>
+</div>
+<label>和了者（複数選択可）</label><div id="winnerChecks"></div>
+<label>和了方法</label><select id="winMethod"><option value="ron">ロン（ダブロン・トリロン対応）</option><option value="tsumo">ツモ</option><option value="nagashi">流し満貫</option></select>
+<div id="ronInputs"><label>放銃者</label><select id="discarder"></select></div>
+<div class="grid2" id="hanFu"><div><label>翻数</label><select id="han"></select></div><div><label>符数</label><select id="fu"></select></div></div>
+<div id="yakumanArea"><label>役満の複合（該当する役満を選択）</label><div id="yakumanChecks"></div><p class="muted">複数選択した場合は役満の倍数を合算します。ダブル役満・トリプル役満も対応。</p></div>
+<div class="grid2"><div><label>本場数</label><input id="winHonba" type="number" min="0" value="0"></div><div><label>供託本数（自動）</label><input id="potDisplay" disabled value="0"></div></div>
+<div class="result" id="winPreview">条件を選ぶと点数を表示します。</div>
+<button type="button" id="applyWin">点数を反映して次局へ</button>
+<p class="small">ダブロン・トリロン時は放銃者が各和了者へそれぞれ支払います。供託は選択した和了者の先頭に加算します。流し満貫は満貫相当で計算します。</p>
+</section>
+<section class="card panel hidden" id="panel-tools">
+<h2>親決めルーレット</h2><div class="dice" id="dealerRouletteView">親を決めよう</div><button type="button" id="dealerRoulette">親を決める</button><p class="small">抽選された人が東家（最初の親）になります。</p><hr><h2>席決めくじ</h2><div class="grid2" id="seatDrawView"></div><button type="button" id="drawSeat">次の人が引く</button><button type="button" class="secondary" id="resetSeat" style="margin-top:6px">リセット</button>
+<hr><h2>サイコロ</h2><div class="grid2"><div class="dice" id="dieA">⚀</div><div class="dice" id="dieB">⚀</div></div><div class="result" style="text-align:center">合計 <b id="dieSum">2</b></div><button type="button" id="roll">2個振る</button><div id="diceMotion" class="small" style="text-align:center;margin-top:7px" aria-live="polite"></div>
+</section>
+<section class="card panel hidden" id="panel-manual">
+<h2>点数の手動調整</h2><label>プレイヤー</label><select id="adjustPlayer"></select><label>点数（増減）</label><input id="adjustAmount" type="number" placeholder="例：1000 または -1000"><button type="button" id="adjustBtn">点数を反映</button>
+</section>
+<section class="card panel hidden" id="panel-summary">
+<h2>順位・最終集計</h2><div id="ranking"></div><div class="result"><div class="row"><b>合計点数</b><b id="finalSum">—</b></div><div class="muted">四麻：原点100,000点／三麻：開始持ち点合計</div></div>
+<button type="button" id="finish" class="danger">半荘を終了</button><button type="button" id="new" class="secondary" style="margin-top:7px">同じメンバーで新しい半荘</button>
+</section>
+</div>
+<section class="card" style="margin-top:14px;border:1px solid var(--danger,#b33)">
+<h2>保存データの管理</h2>
+<p class="small">このブラウザに保存された麻雀の対局データを削除します。削除したデータは元に戻せません。</p>
+<button type="button" id="deleteData" class="danger" onclick="if(confirm('保存されている対局データをすべて削除します。よろしいですか？')){try{localStorage.removeItem('mahjong_iphone_v2');alert('保存データを削除しました。ページを再読み込みします。');location.reload();}catch(e){alert('データを削除できませんでした。ブラウザの設定を確認してください。')}}">データ削除</button>
+</section>
+<footer>自動保存対応・オフライン動作・ホーム画面追加対応</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),W=["東","南","西","北"],face=["⚀","⚁","⚂","⚃","⚄","⚅"];
+const yakus=[["国士無双",1],["四暗刻",1],["大三元",1],["字一色",1],["緑一色",1],["清老頭",1],["九蓮宝燈",1],["四喜和",1],["四槓子",1],["天和",1],["地和",1],["国士無双13面",2],["四暗刻単騎",2],["大四喜",2],["純正九蓮宝燈",2]];
+let S={mode:"yon",players:[],started:false,ended:false,round:0,honba:0,sticks:0,seatDraw:[],dice:[1,1],sanStart:35000,sanTsumo:"loss",history:[]};
+function save(){try{localStorage.setItem("mahjong_iphone_v2",JSON.stringify(S))}catch(e){alert("保存できません。ブラウザの容量を確認してください")}}
+function load(){try{let x=JSON.parse(localStorage.getItem("mahjong_iphone_v2"));if(x&&x.players?.length>=3)S=x}catch(e){}}
+function esc(x){return String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function n(){return S.mode==="san"?3:4}function origin(){return S.mode==="san"?S.sanStart*3:100000}
+function roundText(){return S.round<4?`東${S.round+1}局`:`南${S.round-3}局`}
+function dealer(){return S.round%n()}
+function fmt(x){return Math.round(x).toLocaleString("ja-JP")}
+function ranks(){return S.players.map((p,i)=>({...p,i})).sort((a,b)=>b.score-a.score)}
+function namesSetup(){let count=$("mode").value==="san"?3:4;$("setupNames").innerHTML=Array.from({length:count},(_,i)=>`<label>プレイヤー${i+1}</label><input id="nm${i}" value="プレイヤー${i+1}" maxlength="16">`).join("");$("modeHelp").textContent=count===3?"三麻：初期持ち点を選択。北家なし・北は抜きドラ扱いの一般的な三麻を想定。":"四麻：25,000点持ち・東南戦"}
+$("mode").onchange=namesSetup;namesSetup();
+function setPanel(name){
+ const panel=$("panel-"+name);
+ if(!panel)return;
+ document.querySelectorAll(".panel").forEach(x=>x.classList.add("hidden"));
+ panel.classList.remove("hidden");
+ document.querySelectorAll("[data-open]").forEach(b=>b.classList.toggle("secondary",b.dataset.open!==name));
+}
+// 画面内のナビゲーションはイベント委譲で処理し、ボタンごとの登録漏れを防ぐ
+ document.addEventListener("click",e=>{
+   const button=e.target.closest("[data-open]");
+   if(button){e.preventDefault();setPanel(button.dataset.open);}
+ });
+function start(names,mode,points){
+ S={mode,players:names.map(name=>({name,score:points})),started:true,ended:false,round:0,honba:0,sticks:0,seatDraw:[],dice:[1,1],sanStart:points,sanTsumo:$("sanTsumo").value,history:[]};render();setPanel("score");save()
+}
+$("start").onclick=()=>{let count=$("mode").value==="san"?3:4,names=Array.from({length:count},(_,i)=>$("nm"+i).value.trim());if(names.some(x=>!x)||new Set(names).size!==count){alert("全員の名前を入力してください（重複不可）");return}start(names,$("mode").value,$("mode").value==="san"?+$("sanStart").value:25000)};
+function render(){
+ $("setup").classList.toggle("hidden",S.started);$("game").classList.toggle("hidden",!S.started);if(!S.started)return;
+ $("modeBadge").textContent=S.mode==="san"?"三麻":"四麻";$("roundTitle").textContent=`${roundText()} ${S.honba}本場`;$("dealerText").textContent="親："+S.players[dealer()]?.name;$("gameStatus").textContent=S.ended?"対局終了":"対局中";
+ const seatOrder=S.mode==="yon"?[{wind:"東",pos:"seatE",idx:dealer()},{wind:"南",pos:"seatS",idx:(dealer()+1)%4},{wind:"北",pos:"seatN",idx:(dealer()+3)%4},{wind:"西",pos:"seatW",idx:(dealer()+2)%4}]:[{wind:"東",pos:"seatE",idx:dealer()},{wind:"南",pos:"seatS",idx:(dealer()+1)%3},{wind:"北",pos:"seatN",idx:null},{wind:"西",pos:"seatW",idx:(dealer()+2)%3}];
+ seatOrder.forEach(x=>{let el=$(x.pos);el.classList.toggle("empty",x.idx===null);el.querySelector(".pname").textContent=x.idx===null?"三麻：北家なし":S.players[x.idx].name;el.querySelector(".pts").textContent=x.idx===null?"抜きドラ":fmt(S.players[x.idx].score)+"点"});
+ $("sumPts").textContent=fmt(S.players.reduce((a,p)=>a+p.score,0))+"点";let diff=S.players.reduce((a,p)=>a+p.score,0)-origin();$("sumCheck").textContent=diff===0?"原点と一致":`原点との差 ${diff>0?"+":""}${fmt(diff)}点`;$("sticks").textContent=S.sticks+"本";$("honba").textContent=S.honba+"本場";
+ let opts=S.players.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join("");$("discarder").innerHTML=opts;$("adjustPlayer").innerHTML=opts;$("riichiPlayer").innerHTML=opts;
+ $("winnerChecks").innerHTML=S.players.map((p,i)=>`<label class="checkline"><input type="checkbox" class="winnerCheck" value="${i}" ${i===0?"checked":""}>${esc(p.name)}</label>`).join("");
+ $("yakumanChecks").innerHTML=yakus.map((y,i)=>`<label class="checkline"><input type="checkbox" class="yakuCheck" value="${y[1]}" data-name="${y[0]}">${y[0]}（${y[1]}倍）</label>`).join("");
+ $("potDisplay").value=S.sticks;$("winHonba").value=S.honba;
+ $("seatDrawView").innerHTML=W.map(w=>`<div class="playerrow" style="text-align:center"><b>${w}</b><div>${S.seatDraw.includes(w)?"決定":"未抽選"}</div></div>`).join("");$("drawSeat").disabled=S.seatDraw.length>=4||S.ended;
+ $("ranking").innerHTML=ranks().map((p,i)=>`<div class="playerrow row"><b>${i+1}位　${esc(p.name)}</b><b>${fmt(p.score)}点</b></div>`).join("");$("finalSum").textContent=fmt(S.players.reduce((a,p)=>a+p.score,0))+"点";
+ save();preview();
+}
+function selectedWinners(){return [...document.querySelectorAll(".winnerCheck:checked")].map(x=>+x.value)}
+function calcBase(h,f,ym=0){if(ym>0)return {basic:8000*ym,limit:ym===1?"役満":ym+"倍役満"};let b=f*2**(h+2),l="";if(h>=13){b=8000;l="数え役満"}else if(h>=11){b=6000;l="三倍満"}else if(h>=8){b=4000;l="倍満"}else if(h>=6){b=3000;l="跳満"}else if(h>=5||b>=2000){b=2000;l="満貫"}return {basic:b,limit:l}}
+function payFor(w,basic,method){
+ let isDealer=w===dealer(),ron=ceil(basic*(isDealer?6:4));
+ if(method==="ron")return {ron};
+ if(S.mode==="san"){
+   if(isDealer){let pay=ceil(basic*2);return {payments:S.players.map((p,i)=>i===w?0:pay),gain:pay*2}}
+   let dealerPay=ceil(basic*2),otherPay=ceil(basic);
+   if(S.sanTsumo==="equal"){let total=ceil(basic*4);return {payments:S.players.map((p,i)=>i===w?0:ceil(total/2)),gain:ceil(total/2)*2}}
+   return {payments:S.players.map((p,i)=>i===w?0:(i===dealer()?dealerPay:otherPay)),gain:dealerPay+otherPay}
+ }
+ if(isDealer){let pay=ceil(basic*2);return {payments:S.players.map((p,i)=>i===w?0:pay),gain:pay*3}}
+ let dp=ceil(basic*2),cp=ceil(basic);return {payments:S.players.map((p,i)=>i===w?0:(i===dealer()?dp:cp)),gain:dp+cp*2}
+}
+function ceil(x){return Math.ceil(x/100)*100}
+function preview(){
+ if(!S.started||!$("winMethod"))return;
+ let method=$("winMethod").value,ws=selectedWinners(),h=+$("han").value||1,f=+$("fu").value||30,ym=[...document.querySelectorAll(".yakuCheck:checked")].reduce((a,x)=>a+(+x.value),0),base=calcBase(h,f,ym),hb=Math.max(0,+$("winHonba").value||0),d=+$("discarder").value||0;
+ $("ronInputs").classList.toggle("hidden",method!=="ron");$("hanFu").classList.toggle("hidden",method==="nagashi"||ym>0);$("yakumanArea").classList.toggle("hidden",method==="nagashi");
+ if(method==="nagashi"){base=calcBase(5,30);ws=ws.length?ws:[]}
+ if(method==="ron"&&ws.length>1&&ws.includes(d)){$("winPreview").innerHTML="放銃者を和了者から外してください。";return}
+ if(!ws.length){$("winPreview").textContent="和了者を選択してください。";return}
+ let lines=[];
+ if(method==="ron"){let amount=ceil(base.basic*(ws.some(w=>w===dealer())?6:4))+hb*300;lines=ws.map(w=>`${esc(S.players[w].name)}：${fmt(amount)}点（放銃者から）`)}
+ else {ws.forEach(w=>{let pay=payFor(w,base.basic,"tsumo");lines.push(`${esc(S.players[w].name)}：ツモ ${fmt(pay.gain+hb*300)}点`);pay.payments.forEach((v,i)=>{if(v)lines.push(`　${esc(S.players[i].name)} → ${fmt(v+hb*100)}点`)} )})}
+ $("winPreview").innerHTML=`<b>${base.limit||`${h}翻 ${f}符`}</b><br>${lines.join("<br>")}<br><span class="muted">供託 ${S.sticks}本は先頭の和了者へ</span>`;
+}
+["winMethod","han","fu","winHonba","discarder"].forEach(id=>$(id).onchange=preview);
+document.addEventListener("change",e=>{if(e.target.classList.contains("winnerCheck")||e.target.classList.contains("yakuCheck"))preview()});
+$("applyWin").onclick=()=>{
+ if(S.ended)return;let method=$("winMethod").value,ws=selectedWinners(),h=+$("han").value||1,f=+$("fu").value||30,ym=[...document.querySelectorAll(".yakuCheck:checked")].reduce((a,x)=>a+(+x.value),0),hb=Math.max(0,+$("winHonba").value||0),d=+$("discarder").value||0;
+ if(method==="nagashi"){if(!ws.length){alert("流し満貫成立者を選択してください");return}}
+ if(!ws.length){alert("和了者を選択してください");return}
+ if(method==="tsumo"&&ws.length!==1){alert("ツモは和了者を1人選択してください");return}
+ if(method==="ron"&&(ws.length> (S.mode==="san"?2:3)||ws.includes(d))){alert("和了者の人数または放銃者を確認してください");return}
+ let base=method==="nagashi"?calcBase(5,30):calcBase(h,f,ym),delta=S.players.map(()=>0);
+ if(method==="ron"){
+   // Double/triple ron: each winner receives full ron payment from the single discarder.
+   ws.forEach(w=>{let amount=ceil(base.basic*(w===dealer()?6:4))+hb*300;delta[d]-=amount;delta[w]+=amount});
+ }else{
+   ws.forEach(w=>{let pay=payFor(w,base.basic,"tsumo");pay.payments.forEach((v,i)=>{if(v){let amount=v+hb*100;delta[i]-=amount;delta[w]+=amount}})});
+ }
+ delta[ws[0]]+=S.sticks*1000;S.sticks=0;
+ if(S.players.some((p,i)=>p.score+delta[i]<0)){alert("支払う側の持ち点が不足します");return}
+ S.players.forEach((p,i)=>p.score+=delta[i]);S.history.push(`${roundText()} ${ws.map(w=>S.players[w].name).join("・")} ${method==="nagashi"?"流し満貫":"和了"}`);
+ advance(ws.includes(dealer()));document.querySelectorAll(".yakuCheck").forEach(x=>x.checked=false);render();setPanel("score");
+};
+function advance(renchan){if(renchan)S.honba++;else{S.round++;S.honba=0}if(S.round>=8)S.ended=true}
+$("next").onclick=()=>{if(confirm("親が連荘せず次局へ進みますか？")){advance(false);render()}};
+$("draw").onclick=()=>{let tenpai=confirm("親がテンパイならOK、ノーテンならキャンセル");if(tenpai)S.honba++;else advance(false);render()};
+$("drawSeat").onclick=()=>{let rem=W.filter(x=>!S.seatDraw.includes(x));if(rem.length)S.seatDraw.push(rem[Math.floor(Math.random()*rem.length)]);render()};
+$("resetSeat").onclick=()=>{S.seatDraw=[];render()};
+$("roll").onclick=()=>{S.dice=[1+Math.random()*6|0,1+Math.random()*6|0];$("dieA").textContent=face[S.dice[0]-1];$("dieB").textContent=face[S.dice[1]-1];$("dieSum").textContent=S.dice[0]+S.dice[1];save()};
+$("riichiBtn").onclick=()=>{if(S.ended)return;let i=+$("riichiPlayer").value;if(S.players[i].score<1000){alert("持ち点が1,000点未満です");return}S.players[i].score-=1000;S.sticks++;S.history.push(S.players[i].name+" リーチ");render()};
+$("adjustBtn").onclick=()=>{let i=+$("adjustPlayer").value,n=+$("adjustAmount").value;if(!Number.isFinite(n)||!n){alert("増減点数を入力してください");return}if(S.players[i].score+n<0){alert("持ち点不足です");return}S.players[i].score+=n;S.history.push(`手動調整 ${S.players[i].name} ${n}`);$("adjustAmount").value="";render()};
+function returnToSetup(){
+ try{localStorage.removeItem("mahjong_iphone_v2");}catch(e){}
+ S={mode:"yon",players:[],started:false,ended:false,round:0,honba:0,sticks:0,seatDraw:[],dice:[1,1],sanStart:35000,sanTsumo:"loss",history:[]};
+ $("setup").classList.remove("hidden");
+ $("game").classList.add("hidden");
+ $("mode").value="yon";
+ $("sanStart").value="35000";
+ $("sanTsumo").value="loss";
+ namesSetup();
+}
+$("finish").onclick=()=>{
+ if(!S.started)return;
+ if(!confirm("半荘を終了して最初の設定画面に戻りますか？"))return;
+ const result=ranks().map((p,i)=>`${i+1}位 ${p.name}：${fmt(p.score)}点`).join("\n");
+ alert("最終結果\n"+result);
+ returnToSetup();
+};
+$("new").onclick=()=>{if(confirm("同じメンバーで新しい半荘を始めますか？"))start(S.players.map(p=>p.name),S.mode,S.mode==="san"?S.sanStart:25000)};
+$("han").innerHTML=Array.from({length:13},(_,i)=>`<option value="${i+1}">${i+1}翻${i===12?"以上":""}</option>`).join("");
+$("fu").innerHTML=[20,25,30,40,50,60,70,80,90,100,110].map(x=>`<option value="${x}" ${x===30?"selected":""}>${x}符</option>`).join("");
+load();if(S.started){render();setPanel("score")}else{$("mode").value="yon";namesSetup()}
+window.addEventListener("error",e=>{const m=document.getElementById("runtimeError");if(m){m.textContent="動作エラー："+(e.message||"不明なエラー");m.classList.remove("hidden");}});
+  window.addEventListener("pagehide",save);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")save()});
+</script>
+
+<style>
+.home-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.record-item{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px;margin:9px 0}
+.record-item h3{font-size:14px;margin:0 0 6px}
+.record-item .meta{font-size:11px;color:var(--muted);line-height:1.7}
+.record-item button{margin-top:7px}
+.stat-row{padding:10px;background:var(--panel2);border-radius:10px;margin:7px 0}
+#recordGraph{display:block;max-width:100%}
+#diceMotion.rolling{font-size:16px;color:var(--gold);font-weight:700;min-height:22px}
+@media(max-width:420px){.grid2{gap:7px}}
+</style>
+<script>
+/* 追加機能：試合記録・総合成績・グラフ・親抽選・取り消し */
+(()=>{
+ const $=id=>document.getElementById(id);
+ const RECORD_KEY="mahjong_finished_matches_v1";
+ const UNDO_KEY="mahjong_undo_v1";
+ let records=[];
+ let undoStack=[];
+ let pendingBefore=null;
+ let graphRecordId=null;
+ let gameName="麻雀対局";
+ let pointTimeline=[];
+ let eventCounter=0;
+ const palette=["#8fe0aa","#f2d17c","#8fc8ff","#f59a9a"];
+ const safe=(v)=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const readRecords=()=>{try{records=JSON.parse(localStorage.getItem(RECORD_KEY)||"[]");if(!Array.isArray(records))records=[]}catch(e){records=[]}};
+ const writeRecords=()=>localStorage.setItem(RECORD_KEY,JSON.stringify(records));
+ const cloneState=()=>JSON.parse(JSON.stringify(S));
+ const savePoint=(label)=>{
+   if(!S.started||!S.players?.length)return;
+   pointTimeline.push({label:label||"点数変化",time:new Date().toISOString(),scores:S.players.map(p=>p.score)});
+   if(pointTimeline.length>500)pointTimeline=pointTimeline.slice(-500);
+   saveExtra();
+ };
+ const saveExtra=()=>{try{localStorage.setItem("mahjong_extra_v1",JSON.stringify({gameName,pointTimeline,undoStack}))}catch(e){}};
+ const loadExtra=()=>{try{let x=JSON.parse(localStorage.getItem("mahjong_extra_v1")||"{}");gameName=x.gameName||"麻雀対局";pointTimeline=x.pointTimeline||[];undoStack=x.undoStack||[]}catch(e){}};
+ const hideMainViews=()=>["home","setup","recordsView","graphsView","playerStatsView"].forEach(id=>$(id)?.classList.add("hidden"));
+ const showHome=()=>{hideMainViews();$("home").classList.remove("hidden");$("game").classList.add("hidden");$("homeResume").classList.toggle("hidden",!S.started);if(S.started)$("homeResume").innerHTML=`<b>進行中の対局があります</b><p class="small">${safe(gameName)} ／ ${safe(S.players.map(p=>p.name).join("・"))}</p><button type="button" id="resumeGame">対局を再開</button><button type="button" class="danger" id="discardCurrent">進行中の対局データを削除</button>`;};
+ const showView=id=>{hideMainViews();$(id).classList.remove("hidden");$("game").classList.add("hidden");};
+ const oldStart=start;
+ start=function(names,mode,points){
+   gameName=$("gameNameInput")?.value.trim()||"麻雀対局";
+   pointTimeline=[];undoStack=[];
+   oldStart(names,mode,points);
+   S.gameName=gameName;S.dealerStart=0;
+   savePoint("対局開始時");render();
+ };
+ const oldDealer=dealer;
+ dealer=function(){return ((S.dealerStart||0)+(S.round||0))%n()};
+ const oldRender=render;
+ render=function(){
+   oldRender();
+   if(!S.started)return;
+   $("gameNameTitle").textContent=S.gameName||gameName;
+   $("undoBtn").disabled=!undoStack.length;
+   $("dealerRouletteView").textContent=S.players[S.dealerStart||0]?.name+" が東家";
+   $("drawSeat").disabled=S.seatDraw.length>=n()||S.ended;
+ };
+ const oldReturn=returnToSetup;
+ returnToSetup=function(){
+   oldReturn();
+   gameName="麻雀対局";pointTimeline=[];undoStack=[];
+   showHome();
+ };
+ function drawGraph(timeline,players,canvas){
+   if(!canvas)return;
+   const ctx=canvas.getContext("2d"),w=canvas.clientWidth||320,h=260,dpr=window.devicePixelRatio||1;
+   canvas.width=w*dpr;canvas.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);
+   ctx.fillStyle="#101d17";ctx.fillRect(0,0,w,h);
+   if(!timeline?.length){ctx.fillStyle="#a9beb0";ctx.font="12px sans-serif";ctx.fillText("点数履歴はありません",12,28);return}
+   const all=timeline.flatMap(t=>t.scores),min=Math.min(...all,0),max=Math.max(...all,100000),pad={l:48,r:12,t:15,b:28};
+   const lo=Math.floor(min/10000)*10000,hi=Math.ceil(max/10000)*10000||10000;
+   const x=i=>pad.l+(timeline.length<=1?0:i/(timeline.length-1))*(w-pad.l-pad.r);
+   const y=v=>pad.t+(hi-v)/(hi-lo||1)*(h-pad.t-pad.b);
+   ctx.strokeStyle="#385244";ctx.lineWidth=1;ctx.font="10px sans-serif";ctx.fillStyle="#a9beb0";
+   for(let v=lo;v<=hi;v+=Math.max(10000,Math.ceil((hi-lo)/4/10000)*10000)){let yy=y(v);ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(w-pad.r,yy);ctx.stroke();ctx.fillText((v/10000)+"万",5,yy+3)}
+   players.forEach((p,j)=>{ctx.strokeStyle=palette[j%palette.length];ctx.lineWidth=2;ctx.beginPath();timeline.forEach((t,i)=>{let xx=x(i),yy=y(t.scores[j]??0);if(i===0)ctx.moveTo(xx,yy);else ctx.lineTo(xx,yy)});ctx.stroke();});
+   ctx.fillStyle="#a9beb0";ctx.fillText("開始",pad.l,h-8);ctx.fillText("終了",w-42,h-8);
+ }
+ function renderRecords(){
+   readRecords();
+   $("recordsList").innerHTML=records.length?records.slice().reverse().map(r=>`<div class="record-item"><h3>${safe(r.name)}</h3><div class="meta">${safe(new Date(r.date).toLocaleString("ja-JP"))}<br>${safe(r.mode)} ／ ${safe(r.players.map(p=>p.name).join("・"))}<br>${r.players.slice().sort((a,b)=>a.rank-b.rank).map(p=>`${p.rank}位 ${safe(p.name)}：${Number(p.score).toLocaleString("ja-JP")}点`).join("<br>")}</div><div class="grid2"><button type="button" class="secondary" data-record-graph="${safe(r.id)}">点数グラフ</button><button type="button" class="danger" data-delete-record="${safe(r.id)}">この試合を削除</button></div></div>`).join(""):"<p class='muted'>保存された試合記録はありません。</p>";
+ }
+ function renderGraphPicker(){
+   readRecords();
+   $("graphRecordPicker").innerHTML=records.length?`<label>試合を選択</label><select id="graphSelect">${records.slice().reverse().map(r=>`<option value="${safe(r.id)}">${safe(r.name)}（${safe(new Date(r.date).toLocaleDateString("ja-JP"))}）</option>`).join("")}</select>`:"<p class='muted'>保存された試合記録はありません。</p>";
+   if(records.length){$("graphSelect").value=graphRecordId||records[records.length-1].id;$("graphSelect").onchange=()=>{graphRecordId=$("graphSelect").value;showSelectedGraph()};showSelectedGraph()}
+   else drawGraph([],[], $("recordGraph"));
+ }
+ function showSelectedGraph(){
+   const r=records.find(x=>x.id=== $("graphSelect")?.value);if(!r)return;
+   drawGraph(r.timeline,r.players,$("recordGraph"));
+   $("graphLegend").innerHTML=r.players.map((p,i)=>`<span style="color:${palette[i%palette.length]}">● ${safe(p.name)}</span>`).join("　");
+ }
+ function renderPlayerStats(){
+   readRecords();const map=new Map();
+   records.forEach(r=>r.players.forEach((p,i)=>{let x=map.get(p.name)||{name:p.name,games:0,rank:[0,0,0,0],points:0};x.games++;x.rank[(p.rank||i+1)-1]++;x.points+=p.score;map.set(p.name,x)}));
+   $("playerStatsList").innerHTML=map.size?[...map.values()].sort((a,b)=>b.games-a.games).map(x=>`<div class="stat-row"><b>${safe(x.name)}</b><div class="meta">対局数：${x.games}回 ／ 1位 ${x.rank[0]}回・2位 ${x.rank[1]}回・3位 ${x.rank[2]}回・4位 ${x.rank[3]}回<br>平均順位：${(x.rank.reduce((a,v,i)=>a+(i+1)*v,0)/x.games).toFixed(2)}位 ／ 平均最終点数：${Math.round(x.points/x.games).toLocaleString("ja-JP")}点</div></div>`).join(""):"<p class='muted'>まだ成績がありません。</p>";
+ }
+ function finishMatch(){
+   if(!S.started)return;
+   if(!confirm("半荘を終了して記録を保存しますか？"))return;
+   const rankMap=new Map(ranks().map((p,i)=>[p.i,i+1]));
+   const savedPlayers=S.players.map((p,i)=>({name:p.name,score:p.score,rank:rankMap.get(i)}));
+   const rec={id:"m"+Date.now()+"_"+Math.random().toString(36).slice(2,7),name:S.gameName||gameName,date:new Date().toISOString(),mode:S.mode==="san"?"三麻":"四麻",players:savedPlayers,timeline:[...pointTimeline,{label:"対局終了時",time:new Date().toISOString(),scores:S.players.map(p=>p.score)}],history:[...(S.history||[])]};
+   readRecords();records.push(rec);writeRecords();
+   alert("試合記録を保存しました。\n"+sorted.map(p=>`${p.rank}位 ${p.name}：${p.score.toLocaleString("ja-JP")}点`).join("\n"));
+   returnToSetup();renderRecords();
+ }
+ // Undo snapshots are captured before an action and committed after its normal handler.
+ const mutatingIds=new Set(["applyWin","next","draw","riichiBtn","adjustBtn","drawSeat","resetSeat","roll","dealerRoulette"]);
+ document.addEventListener("click",e=>{
+   const b=e.target.closest("button");if(!b||!mutatingIds.has(b.id)||!S.started)return;
+   pendingBefore={state:cloneState(),timeline:JSON.parse(JSON.stringify(pointTimeline))};
+ },true);
+ document.addEventListener("click",e=>{
+   const b=e.target.closest("button");if(!b||!mutatingIds.has(b.id)||!S.started||!pendingBefore)return;
+   undoStack.push(pendingBefore);if(undoStack.length>20)undoStack.shift();pendingBefore=null;
+   savePoint(({applyWin:"和了・流し満貫",next:"局進行",draw:"流局",riichiBtn:"リーチ宣言",adjustBtn:"手動点数調整",drawSeat:"席決めくじ",resetSeat:"くじリセット",roll:"サイコロ",dealerRoulette:"親決め"})[b.id]);
+   saveExtra();render();
+ },false);
+ $("undoBtn").onclick=()=>{
+   if(!undoStack.length){alert("戻せる操作がありません");return}
+   if(!confirm("直前の操作を1つ戻しますか？"))return;
+   const restored=undoStack.pop();const keepName=gameName;
+   S=restored.state;pointTimeline=restored.timeline||[];gameName=S.gameName||keepName;save();saveExtra();render();
+ };
+ $("dealerRoulette").onclick=()=>{
+   if(!S.started||S.ended)return;
+   const ix=Math.floor(Math.random()*S.players.length);S.dealerStart=ix;S.round=0;S.honba=0;
+   $("dealerRouletteView").textContent="🎯 "+S.players[ix].name+" が東家！";
+   savePoint("親決め");render();
+ };
+ $("roll").addEventListener("click",()=>{
+   const box=$("diceMotion");box.classList.add("rolling");box.textContent="サイコロを振っています…";
+   let count=0;const timer=setInterval(()=>{const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);$("dieA").textContent=["⚀","⚁","⚂","⚃","⚄","⚅"][a-1];$("dieB").textContent=["⚀","⚁","⚂","⚃","⚄","⚅"][b-1];count++;if(count>=9){clearInterval(timer);$("dieA").textContent=["⚀","⚁","⚂","⚃","⚄","⚅"][S.dice[0]-1];$("dieB").textContent=["⚀","⚁","⚂","⚃","⚄","⚅"][S.dice[1]-1];$("dieSum").textContent=S.dice[0]+S.dice[1];box.classList.remove("rolling");box.textContent="コロコロ… 出目が決まりました！"}},75);
+ },{once:false});
+ $("finish").onclick=finishMatch;
+ $("showSetup").onclick=()=>{hideMainViews();$("setup").classList.remove("hidden")};
+ $("cancelSetup").onclick=showHome;
+ $("showRecords").onclick=()=>{showView("recordsView");renderRecords()};
+ $("showGraphs").onclick=()=>{showView("graphsView");renderGraphPicker()};
+ $("showPlayerStats").onclick=()=>{showView("playerStatsView");renderPlayerStats()};
+ ["backHomeRecords","backHomeGraphs","backHomeStats"].forEach(id=>$(id).onclick=showHome);
+ $("recordsList").addEventListener("click",e=>{
+   const g=e.target.closest("[data-record-graph]");if(g){graphRecordId=g.dataset.recordGraph;showView("graphsView");renderGraphPicker();$("graphSelect").value=graphRecordId;showSelectedGraph();return}
+   const d=e.target.closest("[data-delete-record]");if(d&&confirm("この試合記録を削除しますか？")){records=records.filter(r=>r.id!==d.dataset.deleteRecord);writeRecords();renderRecords()}
+ });
+ $("deleteAllRecords").onclick=()=>{if(confirm("保存済みの試合記録をすべて削除しますか？")){records=[];writeRecords();renderRecords()}};
+ $("home").addEventListener("click",e=>{
+   if(e.target.id==="resumeGame"){hideMainViews();$("game").classList.remove("hidden");render();setPanel("score")}
+   if(e.target.id==="discardCurrent"&&confirm("進行中の対局データを削除しますか？")){try{localStorage.removeItem("mahjong_iphone_v2");localStorage.removeItem("mahjong_extra_v1")}catch(e){};S={mode:"yon",players:[],started:false,ended:false,round:0,honba:0,sticks:0,seatDraw:[],dice:[1,1],sanStart:35000,sanTsumo:"loss",history:[]};pointTimeline=[];undoStack=[];showHome()}
+ });
+ readRecords();loadExtra();
+ if(S.started){gameName=S.gameName||gameName;showHome();$("homeResume").classList.remove("hidden")}
+ else showHome();
+ window.addEventListener("resize",()=>{if(!$("graphsView").classList.contains("hidden"))showSelectedGraph()});
+})();
+</script>
+
+</body></html>
