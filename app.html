@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>手打ち麻雀サポーター</title>
+  <meta name="apple-mobile-web-app-title" content="麻雀サポーター">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" sizes="512x512" href="apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="apple-touch-icon.png">
+  <script>
+    (function () {
+      var isStandalone = window.navigator.standalone === true ||
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+      if (isStandalone) {
+        window.location.replace('index.html');
+      }
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: #0d2b1d;
+      color: #f3f7f4;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+    }
+    .card {
+      width: 100%;
+      max-width: 360px;
+      background: #143d2a;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .icon-wrap {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 14px;
+      border-radius: 19px;
+      overflow: hidden;
+      background: #1c543a;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+    }
+    .icon-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    h1 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .sub {
+      font-size: 13px;
+      color: #b9d3c5;
+      margin-bottom: 18px;
+    }
+    ol {
+      text-align: left;
+      background: rgba(0, 0, 0, 0.22);
+      border-radius: 12px;
+      padding: 14px 16px 14px 32px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: #e4efe8;
+      margin-bottom: 18px;
+    }
+    ol li + li {
+      margin-top: 6px;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #e2b857;
+      color: #17211b;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .btn:active {
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="icon-wrap">
+      <img src="apple-touch-icon.png" alt="麻雀サポーター" onerror="this.remove(); this.parentElement.textContent='🀄';">
+    </div>
+    <h1>手打ち麻雀サポーター</h1>
+    <p class="sub">ホーム画面追加用ページ</p>
+    <ol>
+      <li>Safariの下部にある共有ボタンから<strong>「ホーム画面に追加」</strong>を選択してください。</li>
+      <li>ホーム画面のアイコンから開くと、自動で <code>index.html</code> が起動します。</li>
+    </ol>
+    <a class="btn" href="index.html">今すぐ index.html を開く</a>
+  </main>
+</body>
+</html>
